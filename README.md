@@ -21,16 +21,16 @@ Job seekers juggle dozens of applications across spreadsheets, bookmarks and ema
 
 ## Tech stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, TypeScript, Vite, TanStack Query, React Hook Form, Tailwind CSS |
-| Backend | Node.js, TypeScript, Express |
-| Database | PostgreSQL with Prisma |
-| Queues and cache | Redis, BullMQ |
-| AI | LLM API with structured output, streaming, caching and per-user usage limits |
-| Validation | Zod, shared between frontend and backend |
-| Testing | Vitest, Supertest, Playwright |
-| DevOps | Docker, GitHub Actions CI |
+| Layer            | Technology                                                                   |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Frontend         | React, TypeScript, Vite, TanStack Query, React Hook Form, Tailwind CSS       |
+| Backend          | Node.js, TypeScript, Express                                                 |
+| Database         | PostgreSQL with Prisma                                                       |
+| Queues and cache | Redis, BullMQ                                                                |
+| AI               | LLM API with structured output, streaming, caching and per-user usage limits |
+| Validation       | Zod, shared between frontend and backend                                     |
+| Testing          | Vitest, Supertest, Playwright                                                |
+| DevOps           | Docker, GitHub Actions CI                                                    |
 
 ## Architecture highlights
 
