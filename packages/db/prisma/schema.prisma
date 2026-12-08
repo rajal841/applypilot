@@ -1,0 +1,255 @@
+// ───────── Setup ─────────
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────── Enums: the database itself rejects invalid values ─────────
+enum ApplicationStatus {
+  saved
+  applied
+  interview
+  offer
+  rejected
+  withdrawn
+
+  @@map("application_status")
+}
+
+enum JobSource {
+  linkedin
+  indeed
+  company_site
+  referral
+  recruiter
+  other
+
+  @@map("job_source")
+}
+
+enum ResumeStatus {
+  processing
+  ready
+  failed
+
+  @@map("resume_status")
+}
+
+enum ReminderStatus {
+  pending
+  sent
+  cancelled
+
+  @@map("reminder_status")
+}
+
+enum AiResultType {
+  job_extract
+  match
+  cover_letter
+  resume_summary
+
+  @@map("ai_result_type")
+}
+
+// ───────── Users & auth ─────────
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String?
+  timezone     String   @default("UTC")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  refreshTokens RefreshToken[]
+  resumes       Resume[]
+  jobs          Job[]
+  applications  Application[]
+  reminders     Reminder[]
+  aiResults     AiResult[]
+  usage         UsageLedger[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  familyId     String    @map("family_id") @db.Uuid
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+// ───────── Resumes ─────────
+model Resume {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  version       Int
+  fileKey       String       @map("file_key")
+  originalName  String       @map("original_name")
+  sizeBytes     Int          @map("size_bytes")
+  extractedText String?      @map("extracted_text")
+  status        ResumeStatus @default(processing)
+  isActive      Boolean      @default(false) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, version])
+  @@map("resumes")
+}
+
+// ───────── Jobs & applications ─────────
+model Job {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  title       String
+  company     String
+  location    String?
+  url         String?
+  description String?
+  salaryMin   Int?      @map("salary_min")
+  salaryMax   Int?      @map("salary_max")
+  currency    String?   @db.Char(3)
+  source      JobSource @default(other)
+  skills      String[]  @default([])
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([userId, createdAt])
+  @@map("jobs")
+}
+
+model Application {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  jobId     String            @map("job_id") @db.Uuid
+  status    ApplicationStatus @default(saved)
+  appliedAt DateTime?         @map("applied_at") @db.Timestamptz(3)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  events    ApplicationEvent[]
+  contacts  Contact[]
+  notes     Note[]
+  reminders Reminder[]
+
+  @@unique([userId, jobId])        // a business rule enforced by the database
+  @@index([userId, status])        // "my applications in Interview"
+  @@index([userId, createdAt])     // "my newest applications"
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  applicationId String             @map("application_id") @db.Uuid
+  fromStatus    ApplicationStatus? @map("from_status")
+  toStatus      ApplicationStatus  @map("to_status")
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@map("application_events")
+}
+
+model Contact {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  name          String
+  email         String?
+  role          String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("contacts")
+}
+
+model Note {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  body          String
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("notes")
+}
+
+// ───────── Reminders ─────────
+model Reminder {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  applicationId String?        @map("application_id") @db.Uuid
+  title         String
+  dueAt         DateTime       @map("due_at") @db.Timestamptz(3)
+  status        ReminderStatus @default(pending)
+  sentAt        DateTime?      @map("sent_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dueAt])
+  @@index([status, dueAt])         // the worker asks "pending reminders due now?"
+  @@map("reminders")
+}
+
+// ───────── AI & usage ─────────
+model AiResult {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  type          AiResultType
+  inputHash     String       @map("input_hash")
+  promptVersion String       @map("prompt_version")
+  aiModel       String       @map("ai_model")
+  output        Json
+  inputTokens   Int          @map("input_tokens")
+  outputTokens  Int          @map("output_tokens")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, inputHash])  // the cache key for Day 19
+  @@map("ai_results")
+}
+
+model UsageLedger {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  day              DateTime @db.Date
+  aiActions        Int      @default(0) @map("ai_actions")
+  inputTokens      Int      @default(0) @map("input_tokens")
+  outputTokens     Int      @default(0) @map("output_tokens")
+  estimatedCostUsd Decimal  @default(0) @map("estimated_cost_usd") @db.Decimal(10, 4)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])          // one row per user per day
+  @@map("usage_ledger")
+}
