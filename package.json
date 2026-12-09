@@ -6,7 +6,11 @@
     "dev:api": "pnpm --filter @applypilot/api dev",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @applypilot/db generate",
+    "db:migrate": "pnpm --filter @applypilot/db migrate",
+    "db:seed": "pnpm --filter @applypilot/db seed",
+    "db:studio": "pnpm --filter @applypilot/db studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
