@@ -15,6 +15,7 @@
   "type": "module",
   "dependencies": {
     "@applypilot/db": "workspace:*",
+    "@applypilot/shared": "workspace:*",
     "express": "^5.3.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",

@@ -26,6 +26,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
         detail: err.message,
         instance: req.originalUrl,
         requestId: req.id,
+        ...(err.errors ? { errors: err.errors } : {}), // ← NEW
       });
     return;
   }
