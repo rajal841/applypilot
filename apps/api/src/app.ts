@@ -5,6 +5,7 @@ import { notFoundHandler } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { debugRouter } from "./modules/debug/debug.routes.js";
+import { jobsRouter } from "./modules/jobs/jobs.routes.js";
 
 export function createApp() {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp() {
 
   // 2. Routes
   app.use(healthRouter);
+  app.use("/api/v1", jobsRouter);
   if (config.NODE_ENV === "development") {
     app.use(debugRouter);
   }

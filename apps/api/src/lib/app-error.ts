@@ -1,11 +1,25 @@
+import { z } from "zod";
+
+export type FieldErrors = Record<string, string[] | undefined>;
+
 export class AppError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly errors?: FieldErrors,
   ) {
     super(message);
     this.name = "AppError";
+  }
+
+  static validation(error: z.ZodError) {
+    return new AppError(
+      422,
+      "validation_failed",
+      "Some fields are invalid",
+      z.flattenError(error).fieldErrors,
+    );
   }
 
   // Shortcuts for the common cases

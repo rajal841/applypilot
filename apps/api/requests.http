@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:4000/api/v1
+
+### List jobs (first page of 5)
+GET {{baseUrl}}/jobs?limit=5
+
+### Next page: paste the nextCursor from above
+GET {{baseUrl}}/jobs?limit=5&cursor=PASTE_NEXT_CURSOR_HERE
+
+### Search
+GET {{baseUrl}}/jobs?search=node
+
+### Create a job
+POST {{baseUrl}}/jobs
+Content-Type: application/json
+
+{
+  "title": "Senior Node.js Engineer",
+  "company": "Shopify",
+  "location": "Remote",
+  "url": "https://example.com/jobs/123",
+  "salaryMin": 140000,
+  "salaryMax": 170000,
+  "currency": "cad",
+  "source": "linkedin",
+  "skills": ["Node.js", "TypeScript", "PostgreSQL"]
+}
+
+### Get one job: paste an id from the list
+# 01a25774-3e04-7739-afe3-0c15683cda19
+GET {{baseUrl}}/jobs/PASTE_ID_HERE
+
+### Update only the location
+PATCH {{baseUrl}}/jobs/PASTE_ID_HERE
+Content-Type: application/json
+
+{ "location": "Toronto (hybrid)" }
+
+### Delete
+DELETE {{baseUrl}}/jobs/PASTE_ID_HERE
+
+### ❌ Invalid: empty title, bad URL, min > max
+POST {{baseUrl}}/jobs
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "company": "Acme",
+  "url": "not-a-url",
+  "salaryMin": 200000,
+  "salaryMax": 100000
+}
+
+### ❌ Invalid id format
+GET {{baseUrl}}/jobs/abc
+
+### ❌ A valid UUID that doesn't exist
+GET {{baseUrl}}/jobs/0190d6a1-0000-7000-8000-000000000000
