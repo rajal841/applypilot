@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "dev:api": "pnpm --filter @applypilot/api dev",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "typecheck": "pnpm -r typecheck",
+    "db:check": "pnpm --filter @applypilot/api db:check",
     "db:generate": "pnpm --filter @applypilot/db generate",
     "db:migrate": "pnpm --filter @applypilot/db migrate",
     "db:seed": "pnpm --filter @applypilot/db seed",
-    "db:studio": "pnpm --filter @applypilot/db studio"
+    "db:studio": "pnpm --filter @applypilot/db studio",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
